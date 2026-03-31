@@ -1,0 +1,58 @@
+{
+  "name": "fitness-planner",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "db:seed": "prisma db seed",
+    "user:create": "node scripts/create-trainer.js",
+    "db:health": "node scripts/db-health.js",
+    "db:repair:group-set-meta": "node scripts/backfill-group-set-meta.js"
+  },
+  "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@prisma/adapter-pg": "^6.19.2",
+    "@prisma/client": "^6.19.2",
+    "@radix-ui/react-slot": "^1.1.2",
+    "autoprefixer": "^10.4.20",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.7",
+    "lucide-react": "^0.469.0",
+    "next": "^15.5.14",
+    "next-auth": "^5.0.0-beta.30",
+    "postcss": "^8.4.49",
+    "pg": "^8.16.3",
+    "prisma": "^6.19.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwind-merge": "^2.6.0",
+    "tailwindcss": "^3.4.17",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.1",
+    "@types/pg": "^8.15.6",
+    "@types/react": "^19.0.2",
+    "@types/react-dom": "^19.0.2",
+    "eslint": "^9.16.0",
+    "eslint-config-next": "^15.5.14",
+    "typescript": "^5.7.2"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "^3.21.0"
+    }
+  },
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  }
+}

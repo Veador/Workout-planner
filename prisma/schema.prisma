@@ -1,0 +1,75 @@
+generator client {
+  provider   = "prisma-client"
+  output     = "../src/generated/prisma"
+  engineType = "client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Trainer {
+  id           String       @id @default(uuid()) @db.Uuid
+  login        String       @unique @db.VarChar(255)
+  passwordHash String       @map("password_hash") @db.VarChar(255)
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+  clients      Client[]
+  exercises    Exercise[]
+  workoutPlans WorkoutPlan[]
+
+  @@map("trainers")
+}
+
+model Client {
+  id             String       @id @default(uuid()) @db.Uuid
+  trainerId      String       @map("trainer_id") @db.Uuid
+  fullName       String       @map("full_name") @db.VarChar(255)
+  birthDate      DateTime?    @map("birth_date") @db.Date
+  startDate      DateTime?    @map("start_date") @db.Date
+  additionalInfo String?      @map("additional_info")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  trainer        Trainer      @relation(fields: [trainerId], references: [id], onDelete: Cascade)
+  workoutPlans   WorkoutPlan[]
+
+  @@index([trainerId])
+  @@map("clients")
+}
+
+model Exercise {
+  id              String    @id @default(uuid()) @db.Uuid
+  trainerId       String    @map("trainer_id") @db.Uuid
+  name            String    @db.VarChar(255)
+  defaultSingleSet Int      @default(1) @map("default_single_set")
+  defaultReps     String    @map("default_reps") @db.VarChar(255)
+  restTimeSeconds Int       @default(0) @map("rest_time_seconds")
+  videoUrl        String?   @map("video_url") @db.VarChar(1024)
+  isWarmupDefault Boolean   @default(false) @map("is_warmup_default")
+  additionalInfo  String?   @map("additional_info")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+  trainer         Trainer   @relation(fields: [trainerId], references: [id], onDelete: Cascade)
+
+  @@index([trainerId])
+  @@map("exercises")
+}
+
+model WorkoutPlan {
+  id        String   @id @default(uuid()) @db.Uuid
+  trainerId String   @map("trainer_id") @db.Uuid
+  clientId  String   @map("client_id") @db.Uuid
+  title     String   @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  planData  Json     @map("plan_data")
+  trainer   Trainer  @relation(fields: [trainerId], references: [id], onDelete: Cascade)
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([trainerId])
+  @@index([clientId])
+  @@index([trainerId, clientId])
+  @@map("workout_plans")
+}
